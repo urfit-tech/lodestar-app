@@ -106,7 +106,13 @@ export const SocialLinks: React.FC = () => {
       {navs
         .filter(nav => nav.block === 'social_media')
         .map(socialLink => (
-          <StyledSocialAnchor key={socialLink.id} href={socialLink.href} target="_blank" rel="noopener noreferrer">
+          <StyledSocialAnchor
+            key={socialLink.id}
+            href={socialLink.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={socialLink.label}
+          >
             {socialLink.label === 'facebook' && <Icon as={FacebookIcon} />}
             {socialLink.label === 'group' && <Icon as={GroupIcon} />}
             {socialLink.label === 'youtube' && <Icon as={YoutubeIcon} />}
