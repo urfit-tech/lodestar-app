@@ -281,7 +281,10 @@ const AppPage: React.VFC<{ renderFallback?: (path: string) => React.ReactElement
                 { property: 'og:image:alt', content: currentAppPage?.metaTag?.openGraph?.imageAlt || '' },
               ]}
               onLoaded={() => setMetaLoaded(true)}
-            />
+            >
+              {/* the page address without query string or hash; the member's own page is private, so it gets none */}
+              {!memberPageMatch && <link rel="canonical" href={window.location.origin + location.pathname} />}
+            </PageHelmet>
             <DefaultLayout {...currentAppPage.options}>
               {currentAppPage.craftData ? (
                 <Editor enabled={false} resolver={CraftElement}>
