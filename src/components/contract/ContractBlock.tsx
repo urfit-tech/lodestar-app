@@ -112,7 +112,7 @@ const ContractBlock: React.FC<{
         agreedAt: new Date(),
         agreedIp,
         agreedOptions: {
-          agreedName: memberContract.values?.invoice?.name,
+          agreedName: memberContract.values?.studentName || memberContract.values?.invoice?.name,
           agreedPhone: memberContract.values?.invoice?.phone,
         },
       },
@@ -139,7 +139,7 @@ const ContractBlock: React.FC<{
             agreedAt: new Date(),
             agreedIp,
             agreedOptions: {
-              agreedName: memberContract.values?.invoice?.name,
+              agreedName: memberContract.values?.studentName || memberContract.values?.invoice?.name,
               agreedPhone: memberContract.values?.invoice?.phone,
             },
           }
@@ -272,7 +272,7 @@ const ContractBlock: React.FC<{
                         agreedAt: new Date(),
                         agreedIp,
                         agreedOptions: {
-                          agreedName: memberContract.values?.invoice?.name,
+                          agreedName: memberContract.values?.studentName || memberContract.values?.invoice?.name,
                           agreedPhone: memberContract.values?.invoice?.phone,
                         },
                       }
