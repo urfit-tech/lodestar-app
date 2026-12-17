@@ -1497,6 +1497,8 @@
   "program.ProgramCard.reviewCount": "{count} 条",
   "program.ProgramContentEbookReader.trialCompleted": "试阅完毕",
   "program.ProgramContentEbookReader.trialCompletedMessage": "后面的内容更精彩，立即购买完整版",
+  "program.ProgramContentInteractiveBlock.notReady": "互动内容尚未开放",
+  "program.ProgramContentInteractiveBlock.start": "开始互动",
   "program.ProgramContentMaterialBlock.attachment": "附件",
   "program.ProgramContentMaterialBlock.loadingMaterialError": "无法获取教材",
   "program.ProgramContentMenu.expired": "到期",
