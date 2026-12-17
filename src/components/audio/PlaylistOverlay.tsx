@@ -3,7 +3,7 @@ import { HStack, Icon } from '@chakra-ui/react'
 import { List } from 'antd'
 import dayjs from 'dayjs'
 import React, { useContext } from 'react'
-import { AiOutlineFileText, AiOutlineVideoCamera } from 'react-icons/ai'
+import { AiOutlineFileText, AiOutlineInteraction, AiOutlineVideoCamera } from 'react-icons/ai'
 import { useIntl } from 'react-intl'
 import { useHistory, useLocation } from 'react-router-dom'
 import styled from 'styled-components'
@@ -15,6 +15,7 @@ import { ReactComponent as LockIcon } from '../../images/icon-lock.svg'
 import { ReactComponent as PracticeIcon } from '../../images/practice-icon.svg'
 import { ProgramContent } from '../../types/program'
 import { BREAK_POINT } from '../common/Responsive'
+import { INTERACTIVE_CONTENT_TYPE } from '../program/ProgramContentInteractiveBlock'
 
 const StyledWrapper = styled.div`
   width: 100vw;
@@ -248,6 +249,8 @@ const PlayListItem: React.FC<{
           </HStack>
         ) : contentType === 'practice' ? (
           <Icon as={PracticeIcon} fontSize="16px" />
+        ) : contentType === INTERACTIVE_CONTENT_TYPE ? (
+          <Icon as={AiOutlineInteraction} fontSize="16px" />
         ) : (
           <Icon as={AiOutlineFileText} fontSize="16px" />
         )}

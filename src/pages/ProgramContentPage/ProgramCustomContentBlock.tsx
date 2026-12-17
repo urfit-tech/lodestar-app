@@ -12,6 +12,9 @@ import React, { ReactElement, useContext, useEffect, useRef } from 'react'
 import { useIntl } from 'react-intl'
 import styled from 'styled-components'
 import { BREAK_POINT } from '../../components/common/Responsive'
+import ProgramContentInteractiveBlock, {
+  INTERACTIVE_CONTENT_TYPE,
+} from '../../components/program/ProgramContentInteractiveBlock'
 import ProgramContentPlayer from '../../components/program/ProgramContentPlayer'
 import { ProgressContext } from '../../contexts/ProgressContext'
 import { productMessages } from '../../helpers/translation'
@@ -77,6 +80,7 @@ const ProgramCustomContentBlock: React.FC<{
     if (
       loadingProgramContent ||
       programContentBodyType === 'video' ||
+      programContentBodyType === INTERACTIVE_CONTENT_TYPE ||
       !insertProgress ||
       !refetchProgress ||
       initialProgress === 1
@@ -188,6 +192,13 @@ const ProgramCustomContentBlock: React.FC<{
           {programContent.programContentBody &&
             !BraftEditor.createEditorState(programContent.programContentBody.description).isEmpty() && (
               <BraftContent>{programContent.programContentBody.description}</BraftContent>
+            )}
+          {programContent.programContentBody?.type === INTERACTIVE_CONTENT_TYPE &&
+            (hasPermission || permissions.PROGRAM_ADMIN) && (
+              <ProgramContentInteractiveBlock
+                programContentId={programContentId}
+                url={programContent.programContentBody.data?.url}
+              />
             )}
         </StyledContentBlock>
       )}
