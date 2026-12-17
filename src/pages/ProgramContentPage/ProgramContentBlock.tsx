@@ -16,6 +16,9 @@ import { useIntl } from 'react-intl'
 import { useHistory } from 'react-router'
 import styled, { css } from 'styled-components'
 import PracticeDescriptionBlock from '../../components/practice/PracticeDescriptionBlock'
+import ProgramContentInteractiveBlock, {
+  INTERACTIVE_CONTENT_TYPE,
+} from '../../components/program/ProgramContentInteractiveBlock'
 import ProgramContentPlayer from '../../components/program/ProgramContentPlayer'
 import AudioPlayerContext from '../../contexts/AudioPlayerContext'
 import { ProgressContext } from '../../contexts/ProgressContext'
@@ -148,7 +151,8 @@ const ProgramContentBlock: React.FC<{
 
   const shouldUpdateProgress = !(
     loadingProgramContent ||
-    (programContentBodyType && ['video', 'audio', 'practice', 'exam'].includes(programContentBodyType)) ||
+    (programContentBodyType &&
+      ['video', 'audio', 'practice', 'exam', INTERACTIVE_CONTENT_TYPE].includes(programContentBodyType)) ||
     !insertProgress ||
     !refetchProgress ||
     initialProgress === 1 ||
@@ -416,6 +420,12 @@ const ProgramContentBlock: React.FC<{
               !BraftEditor.createEditorState(programContent.programContentBody.description).isEmpty() ? (
                 <BraftContent>{programContent.programContentBody.description}</BraftContent>
               ) : null}
+              {isProgramContentDisplay && programContent.programContentBody?.type === INTERACTIVE_CONTENT_TYPE && (
+                <ProgramContentInteractiveBlock
+                  programContentId={programContentId}
+                  url={programContent.programContentBody.data?.url}
+                />
+              )}
             </StyledContentBlock>
           )}
       </ContentWrapper>

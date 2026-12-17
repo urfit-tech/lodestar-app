@@ -1498,6 +1498,8 @@
   "program.ProgramCard.reviewCount": "{count} reviews",
   "program.ProgramContentEbookReader.trialCompleted": "Trial Read Completed",
   "program.ProgramContentEbookReader.trialCompletedMessage": "The following content will be more exciting, buy the full version now.",
+  "program.ProgramContentInteractiveBlock.notReady": "This interactive content isn't available yet.",
+  "program.ProgramContentInteractiveBlock.start": "Start",
   "program.ProgramContentMaterialBlock.attachment": "Attachment",
   "program.ProgramContentMaterialBlock.loadingMaterialError": "Unable to fetch materials",
   "program.ProgramContentMenu.expired": "Expired",

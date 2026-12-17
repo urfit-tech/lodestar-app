@@ -7,7 +7,7 @@ import { useAuth } from 'lodestar-app-element/src/contexts/AuthContext'
 import moment from 'moment-timezone'
 import { flatten, sum } from 'ramda'
 import React, { Fragment, useContext, useEffect, useRef, useState } from 'react'
-import { AiOutlineCalendar, AiOutlineFileText, AiOutlineVideoCamera } from 'react-icons/ai'
+import { AiOutlineCalendar, AiOutlineFileText, AiOutlineInteraction, AiOutlineVideoCamera } from 'react-icons/ai'
 import { useIntl } from 'react-intl'
 import { useHistory, useParams } from 'react-router-dom'
 import styled from 'styled-components'
@@ -23,6 +23,7 @@ import { MicrophoneIcon } from '../../images'
 import { ReactComponent as LockIcon } from '../../images/icon-lock.svg'
 import { ReactComponent as PracticeIcon } from '../../images/practice-icon.svg'
 import { ReactComponent as QuizIcon } from '../../images/quiz.svg'
+import { Book } from '../../types/epub'
 import {
   DisplayMode,
   DisplayModeEnum,
@@ -32,8 +33,8 @@ import {
   ProgramContentSection,
 } from '../../types/program'
 import { getChapter } from './ProgramContentEbookReader'
+import { INTERACTIVE_CONTENT_TYPE } from './ProgramContentInteractiveBlock'
 import programMessages from './translation'
-import { Book } from '../../types/epub'
 
 const StyledIcon = styled(Icon)`
   font-size: 16px;
@@ -565,6 +566,8 @@ const SortBySectionItem: React.FC<{
             </>
           ) : programContent.contentType === 'practice' ? (
             <StyledIcon as={PracticeIcon} className="mr-2" />
+          ) : programContent.contentType === INTERACTIVE_CONTENT_TYPE ? (
+            <StyledIcon as={AiOutlineInteraction} className="mr-2" />
           ) : programContent.contentType === 'exercise' ? (
             <ExerciseQuestionCount contentBodyId={programContent.contentBodyId} programContent={programContent} />
           ) : (
