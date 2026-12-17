@@ -1468,6 +1468,8 @@
   "program.ProgramCard.reviewCount": "{count} đánh giá",
   "program.ProgramContentEbookReader.trialCompleted": "Đã hoàn thành xem thử",
   "program.ProgramContentEbookReader.trialCompletedMessage": "Nội dung tiếp theo hấp dẫn hơn, hãy mua phiên bản đầy đủ ngay bây giờ",
+  "program.ProgramContentInteractiveBlock.notReady": "Nội dung tương tác này chưa được mở.",
+  "program.ProgramContentInteractiveBlock.start": "Bắt đầu",
   "program.ProgramContentMaterialBlock.attachment": "Tệp đính kèm",
   "program.ProgramContentMaterialBlock.loadingMaterialError": "Không thể tải tài liệu",
   "program.ProgramContentMenu.expired": "Đã hết hạn",

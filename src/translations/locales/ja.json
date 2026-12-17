@@ -1468,6 +1468,8 @@
   "program.ProgramCard.reviewCount": "{count} 件",
   "program.ProgramContentEbookReader.trialCompleted": "試読完了",
   "program.ProgramContentEbookReader.trialCompletedMessage": "この後の内容がもっと面白くなります。完全版をすぐに購入してください",
+  "program.ProgramContentInteractiveBlock.notReady": "このインタラクティブコンテンツはまだ公開されていません。",
+  "program.ProgramContentInteractiveBlock.start": "開始する",
   "program.ProgramContentMaterialBlock.attachment": "添付ファイル",
   "program.ProgramContentMaterialBlock.loadingMaterialError": "教材を取得できませんでした",
   "program.ProgramContentMenu.expired": "期限切れ",

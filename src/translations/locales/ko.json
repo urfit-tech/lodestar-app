@@ -1468,6 +1468,8 @@
   "program.ProgramCard.reviewCount": "{count} 리뷰",
   "program.ProgramContentEbookReader.trialCompleted": "시험 완료",
   "program.ProgramContentEbookReader.trialCompletedMessage": "다음 콘텐츠가 더 흥미롭습니다. 지금 전체 버전을 구매하세요",
+  "program.ProgramContentInteractiveBlock.notReady": "이 인터랙티브 콘텐츠는 아직 공개되지 않았습니다.",
+  "program.ProgramContentInteractiveBlock.start": "시작하기",
   "program.ProgramContentMaterialBlock.attachment": "첨부 파일",
   "program.ProgramContentMaterialBlock.loadingMaterialError": "교재를 가져올 수 없습니다",
   "program.ProgramContentMenu.expired": "만료됨",

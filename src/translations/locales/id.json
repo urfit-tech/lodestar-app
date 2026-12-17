@@ -1468,6 +1468,8 @@
   "program.ProgramCard.reviewCount": "{count} ulasan",
   "program.ProgramContentEbookReader.trialCompleted": "Uji coba selesai",
   "program.ProgramContentEbookReader.trialCompletedMessage": "Konten berikutnya lebih menarik, segera beli versi lengkapnya",
+  "program.ProgramContentInteractiveBlock.notReady": "Konten interaktif ini belum tersedia.",
+  "program.ProgramContentInteractiveBlock.start": "Mulai",
   "program.ProgramContentMaterialBlock.attachment": "Lampiran",
   "program.ProgramContentMaterialBlock.loadingMaterialError": "Gagal mengambil materi",
   "program.ProgramContentMenu.expired": "Kedaluwarsa",

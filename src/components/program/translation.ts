@@ -22,6 +22,10 @@ const programMessages = {
       defaultMessage: '附件',
     },
   }),
+  ProgramContentInteractiveBlock: defineMessages({
+    start: { id: 'program.ProgramContentInteractiveBlock.start', defaultMessage: '開始互動' },
+    notReady: { id: 'program.ProgramContentInteractiveBlock.notReady', defaultMessage: '互動內容尚未開放' },
+  }),
   ProgramContentMenu: defineMessages({
     noNewContent: {
       id: 'program.programContentMenu.noNewContent',

@@ -1485,6 +1485,8 @@
   "program.ProgramCard.reviewCount": "{count} 則",
   "program.ProgramContentEbookReader.trialCompleted": "試閱完畢",
   "program.ProgramContentEbookReader.trialCompletedMessage": "後面內容更精彩，立即購買完整版",
+  "program.ProgramContentInteractiveBlock.notReady": "互動內容尚未開放",
+  "program.ProgramContentInteractiveBlock.start": "開始互動",
   "program.ProgramContentMaterialBlock.attachment": "附件",
   "program.ProgramContentMaterialBlock.loadingMaterialError": "無法取得教材",
   "program.ProgramContentMenu.expired": "到期",

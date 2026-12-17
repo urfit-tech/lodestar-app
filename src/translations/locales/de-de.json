@@ -1468,6 +1468,8 @@
   "program.ProgramCard.reviewCount": "{count} Bewertungen",
   "program.ProgramContentEbookReader.trialCompleted": "Probe-Lektüre abgeschlossen",
   "program.ProgramContentEbookReader.trialCompletedMessage": "Der folgende Inhalt wird spannender sein, kaufen Sie jetzt die Vollversion.",
+  "program.ProgramContentInteractiveBlock.notReady": "Dieser interaktive Inhalt ist noch nicht verfügbar.",
+  "program.ProgramContentInteractiveBlock.start": "Starten",
   "program.ProgramContentMaterialBlock.attachment": "Anhang",
   "program.ProgramContentMaterialBlock.loadingMaterialError": "Materialien konnten nicht abgerufen werden",
   "program.ProgramContentMenu.expired": "Abgelaufen",
