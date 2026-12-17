@@ -104,7 +104,7 @@ const ContractPage: React.FC = () => {
           agreedAt: new Date(),
           agreedIp,
           agreedOptions: {
-            agreedName: memberContract.values?.invoice?.name,
+            agreedName: memberContract.values?.studentName || memberContract.values?.invoice?.name,
             agreedPhone: memberContract.values?.invoice?.phone,
             agreedAnnouncement: formatMessage(pageMessages.ContractPage.alreadyReadAndAgree),
           },
@@ -239,7 +239,7 @@ const ContractPage: React.FC = () => {
                       agreedAt: new Date(),
                       agreedIp,
                       agreedOptions: {
-                        agreedName: memberContract.values?.invoice?.name,
+                        agreedName: memberContract.values?.studentName || memberContract.values?.invoice?.name,
                         agreedPhone: memberContract.values?.invoice?.phone,
                         agreedAnnouncement: formatMessage(pageMessages.ContractPage.alreadyReadAndAgree),
                       },
