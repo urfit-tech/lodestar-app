@@ -1,7 +1,8 @@
 import { gql, useMutation, useQuery } from '@apollo/client'
 import axios from 'axios'
+import { useAuth } from 'lodestar-app-element/src/contexts/AuthContext'
 import { flatten, prop, sum, uniqBy } from 'ramda'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { DeepPick } from 'ts-deep-pick/lib'
 import hasura from '../hasura'
 import {
@@ -229,28 +230,38 @@ export const useEnrolledActivityTicket = (memberId: string) => {
 }
 
 export const useEnrolledActivity = (activityId: string, memberId: string) => {
+  const { authToken } = useAuth()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>()
   const [data, setData] = useState<ActivityFromLodestarAPI>()
+  const latestRequestRef = useRef(0)
 
   const fetch = useCallback(async () => {
     if (activityId) {
-      const route = `/activity/${activityId}`
+      const requestId = ++latestRequestRef.current
+      const isLatest = () => requestId === latestRequestRef.current
+      const url = `${process.env.REACT_APP_LODESTAR_SERVER_ENDPOINT}/activity/${activityId}`
+      const params = { memberId }
       setLoading(true)
+      setError(undefined)
       try {
-        const { data } = await axios.get(`${process.env.REACT_APP_LODESTAR_SERVER_ENDPOINT}${route}`, {
-          params: { memberId },
-        })
+        // With the login token the server shows an unpublished activity to its admins and ticket holders,
+        // and gives ticket holders their online session links. A rejected token falls back to the public view.
+        const { data } = authToken
+          ? await axios
+              .get(url, { params, headers: { authorization: `Bearer ${authToken}` } })
+              .catch(err => (err?.response?.status === 401 ? axios.get(url, { params }) : Promise.reject(err)))
+          : await axios.get(url, { params })
 
-        setData(data)
+        isLatest() && setData(data)
       } catch (err) {
         console.log(err)
-        setError(err)
+        isLatest() && setError(err)
       } finally {
-        setLoading(false)
+        isLatest() && setLoading(false)
       }
     }
-  }, [activityId, memberId])
+  }, [activityId, memberId, authToken])
 
   useEffect(() => {
     fetch()
