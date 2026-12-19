@@ -345,7 +345,9 @@ export const useActivity = ({ activityId, memberId }: { activityId: string; memb
           }
           activity_sessions(order_by: { started_at: asc }) {
             id
-            online_link
+            online_link_access {
+              online_link
+            }
             location
             started_at
             ended_at
@@ -448,7 +450,7 @@ export const useActivity = ({ activityId, memberId }: { activityId: string; memb
         sessions: data.activity_by_pk.activity_sessions.map(v => ({
           id: v.id,
           location: v.location || null,
-          onlineLink: v.online_link || null,
+          onlineLink: v.online_link_access?.online_link || null,
           startedAt: new Date(v.started_at),
           endedAt: new Date(v.ended_at),
         })),
@@ -482,7 +484,9 @@ export const useActivitySession = (sessionId: string, memberId: string) => {
           started_at
           ended_at
           location
-          online_link
+          online_link_access {
+            online_link
+          }
           description
           threshold
           activity {
@@ -545,7 +549,7 @@ export const useActivitySession = (sessionId: string, memberId: string) => {
           startedAt: new Date(data.activity_session_by_pk.started_at),
           endedAt: new Date(data.activity_session_by_pk.ended_at),
           location: data.activity_session_by_pk.location || null,
-          onlineLink: data.activity_session_by_pk.online_link || null,
+          onlineLink: data.activity_session_by_pk.online_link_access?.online_link || null,
           description: data.activity_session_by_pk.description || null,
           threshold: data.activity_session_by_pk.threshold,
           activity: {
@@ -602,7 +606,9 @@ export const useActivityTicket = (ticketId: string) => {
               title
               description
               location
-              online_link
+              online_link_access {
+                online_link
+              }
               started_at
               ended_at
               threshold
@@ -678,7 +684,7 @@ export const useActivityTicket = (ticketId: string) => {
             startedAt: new Date(activitySessionTicket.activity_session.started_at),
             endedAt: new Date(activitySessionTicket.activity_session.ended_at),
             location: activitySessionTicket.activity_session.location || null,
-            onlineLink: activitySessionTicket.activity_session.online_link || null,
+            onlineLink: activitySessionTicket.activity_session.online_link_access?.online_link || null,
           })),
           activity: {
             id: data.activity_ticket_by_pk.activity.id,
@@ -720,7 +726,9 @@ export const GetActivityTicketsByIds = gql`
           title
           description
           location
-          online_link
+          online_link_access {
+            online_link
+          }
           started_at
           ended_at
           threshold
@@ -771,7 +779,7 @@ export const useActivityTicketsByIds = (ids: string[]) => {
         title: session.activity_session.title,
         description: session.activity_session.description || '',
         location: session.activity_session.location || '',
-        onlineLink: session.activity_session.online_link || '',
+        onlineLink: session.activity_session.online_link_access?.online_link || '',
         startedAt: new Date(session.activity_session.started_at),
         endedAt: new Date(session.activity_session.ended_at),
         threshold: session.activity_session.threshold,
