@@ -113,6 +113,25 @@ const useOauthCallbackRejection = (
   }, [formatMessage, nonceResult, provider, redirect])
 }
 
+type LineLoginOutcome = 'done' | 'login_device' | 'bind_device'
+
+// The exchange of one LINE code and the login that follows it, shared by every mount of the callback page in this
+// page load. LINE accepts a code once, and the page can be mounted again before the login has finished (for example
+// when the auth context rebuilds the tree below it), so the attempt must outlive the component: a later mount joins
+// it instead of sending the same code again, which LINE would refuse.
+type LineLoginAttempt = {
+  code: string
+  // kept for the force login offered when the device limit is reached
+  idToken: string | null
+  outcome: Promise<LineLoginOutcome>
+}
+let lineLoginAttempt: LineLoginAttempt | null = null
+
+/** Test-only: forgets the LINE code exchanged in this page load. */
+export const resetLineLoginAttemptForTests = () => {
+  lineLoginAttempt = null
+}
+
 const OAuth2Page: React.FC = () => {
   const { provider } = useParams<{ provider: ProviderType }>()
 
@@ -131,8 +150,6 @@ const DefaultOauth2Section: React.FC = () => {
   const [state] = useQueryParam('state', StringParam)
   const { id: appId, settings } = useApp()
   const { isAuthenticating, currentMemberId, socialLogin } = useAuth()
-  const lineCodeExchangedRef = useRef(false)
-  const lineIdTokenRef = useRef<string | null>(null)
   // const updateYoutubeChannelIds = useUpdateMemberYouTubeChannelIds()
   const [isOverLoginDeviceModalVisible, setIsOverLoginDeviceModalVisible] = useState(false)
   const [isOverBindDeviceModalVisible, setIsOverBindDeviceModalVisible] = useState(false)
@@ -188,7 +205,8 @@ const DefaultOauth2Section: React.FC = () => {
   //   }
   // }, [currentMemberId, handleFetchYoutubeApi, isAuthenticating, provider])
 
-  // Authorization Code Flow (LINE): the code is exchanged by the backend, at most once per page
+  // Authorization Code Flow (LINE): the code is exchanged by the backend, at most once per page load however often
+  // this page is mounted
   useEffect(() => {
     if (
       !isAuthenticating &&
@@ -197,51 +215,70 @@ const DefaultOauth2Section: React.FC = () => {
       provider === 'line' &&
       nonceResult === 'match' &&
       settings['auth.line_client_id'] &&
-      appId &&
-      !lineCodeExchangedRef.current
+      appId
     ) {
-      lineCodeExchangedRef.current = true
-      axios
-        .post<{ code: string; result: { token: string } | null }>(
-          `${process.env.REACT_APP_API_BASE_ROOT}/auth/get-oauth-token`,
-          {
-            appId,
-            provider: 'line',
-            redirectUri: `https://${window.location.host}/oauth2`,
-            code,
-          },
-          { withCredentials: true },
-        )
-        .then(({ data }) => {
-          const idToken = data?.code === 'SUCCESS' ? data.result?.token : undefined
-          if (typeof idToken !== 'string' || !idToken) {
-            throw new Error(data?.code || 'E_OAUTH_TOKEN')
-          }
-          lineIdTokenRef.current = idToken
-          if (!socialLogin) {
-            throw new Error('social login is unavailable')
-          }
-          return socialLogin({
-            provider: 'line',
-            providerToken: idToken,
-            accountLinkToken: accountLinkToken,
+      const joinedAttempt = lineLoginAttempt?.code === code ? lineLoginAttempt : null
+      const attempt: LineLoginAttempt = joinedAttempt ?? { code, idToken: null, outcome: Promise.resolve('done') }
+      if (!joinedAttempt) {
+        attempt.outcome = axios
+          .post<{ code: string; result: { token: string } | null }>(
+            `${process.env.REACT_APP_API_BASE_ROOT}/auth/get-oauth-token`,
+            {
+              appId,
+              provider: 'line',
+              redirectUri: `https://${window.location.host}/oauth2`,
+              code,
+            },
+            { withCredentials: true },
+          )
+          .then(({ data }) => {
+            const idToken = data?.code === 'SUCCESS' ? data.result?.token : undefined
+            if (typeof idToken !== 'string' || !idToken) {
+              throw new Error(data?.code || 'E_OAUTH_TOKEN')
+            }
+            attempt.idToken = idToken
+            if (!socialLogin) {
+              throw new Error('social login is unavailable')
+            }
+            return socialLogin({
+              provider: 'line',
+              providerToken: idToken,
+              accountLinkToken: accountLinkToken,
+            })
           })
-        })
-        .then(() => {
-          window.location.href = redirect
-        })
-        .catch(error => {
-          if (error instanceof LoginDeviceError) {
-            setIsOverLoginDeviceModalVisible(true)
-            return
-          }
-          if (error instanceof BindDeviceError) {
-            setIsOverBindDeviceModalVisible(true)
-            return
-          }
-          showSocialLoginError(error)
-          window.location.href = redirect
-        })
+          .then((): LineLoginOutcome => {
+            window.location.href = redirect
+            return 'done'
+          })
+          .catch((error): LineLoginOutcome => {
+            if (error instanceof LoginDeviceError) {
+              return 'login_device'
+            }
+            if (error instanceof BindDeviceError) {
+              return 'bind_device'
+            }
+            showSocialLoginError(error)
+            window.location.href = redirect
+            return 'done'
+          })
+        lineLoginAttempt = attempt
+      }
+
+      // leaving the page is done by the attempt itself; the device modals belong to whichever mount is on screen
+      let isCurrent = true
+      attempt.outcome.then(outcome => {
+        if (!isCurrent) {
+          return
+        }
+        if (outcome === 'login_device') {
+          setIsOverLoginDeviceModalVisible(true)
+        } else if (outcome === 'bind_device') {
+          setIsOverBindDeviceModalVisible(true)
+        }
+      })
+      return () => {
+        isCurrent = false
+      }
     }
   }, [
     accountLinkToken,
@@ -309,7 +346,7 @@ const DefaultOauth2Section: React.FC = () => {
             setForceLoginLoading(true)
             socialLogin?.({
               provider: provider,
-              providerToken: provider === 'line' ? lineIdTokenRef.current : accessToken,
+              providerToken: provider === 'line' ? lineLoginAttempt?.idToken ?? null : accessToken,
               isForceLogin: true,
             })
               .then(r => {

@@ -3,12 +3,17 @@ import axios from 'axios'
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { act } from 'react-dom/test-utils'
-import OAuth2Page, { resetOauthCallbackRejectionForTests } from './OAuth2Page'
+import OAuth2Page, { resetLineLoginAttemptForTests, resetOauthCallbackRejectionForTests } from './OAuth2Page'
 
 jest.mock('axios')
 const mockSocialLogin = jest.fn()
 const mockRoute: { provider?: string; query: Record<string, string | undefined> } = { query: {} }
 const mockHistory = {}
+// the props last given to each device modal by the page that is on screen
+const mockDeviceModals: {
+  login?: { visible: boolean; onOk?: () => void }
+  bind?: { visible: boolean }
+} = {}
 jest.mock('lodestar-app-element/src/contexts/AppContext', () => ({
   useApp: () => ({ id: 'app-id', settings: { 'auth.line_client_id': 'line-client' } }),
 }))
@@ -30,8 +35,14 @@ jest.mock('use-query-params', () => ({
   useQueryParam: (name: string) => [mockRoute.query[name]],
 }))
 jest.mock('antd', () => ({ message: { error: jest.fn() } }))
-jest.mock('../components/auth/login/OverBindDeviceModal', () => () => null)
-jest.mock('../components/auth/login/OverLoginDeviceModal', () => () => null)
+jest.mock('../components/auth/login/OverBindDeviceModal', () => (props: { visible: boolean }) => {
+  mockDeviceModals.bind = props
+  return null
+})
+jest.mock('../components/auth/login/OverLoginDeviceModal', () => (props: { visible: boolean; onOk?: () => void }) => {
+  mockDeviceModals.login = props
+  return null
+})
 jest.mock('../helpers', () => ({ handleError: jest.fn() }))
 jest.mock('../helpers/translation', () => ({
   codeMessages: { E_OAUTH_STATE: { id: 'code.E_OAUTH_STATE', defaultMessage: '登入驗證已失效，請重新登入' } },
@@ -74,6 +85,9 @@ describe('OAuth2Page state nonce enforcement', () => {
 
   beforeEach(() => {
     resetOauthCallbackRejectionForTests()
+    resetLineLoginAttemptForTests()
+    mockDeviceModals.login = undefined
+    mockDeviceModals.bind = undefined
     mockedAxios.post.mockReset()
     mockedAxios.post.mockImplementation(((url: string) =>
       url.endsWith('/auth/oauth-callback-check')
@@ -128,6 +142,14 @@ describe('OAuth2Page state nonce enforcement', () => {
     act(() => {
       ReactDOM.render(<OAuth2Page />, root)
     })
+  }
+
+  // a new instance of the page, as when the tree above the page is rebuilt
+  const remountPage = () => {
+    act(() => {
+      ReactDOM.unmountComponentAtNode(root)
+    })
+    renderPage()
   }
 
   const expectRejected = (target: string) => {
@@ -275,6 +297,169 @@ describe('OAuth2Page state nonce enforcement', () => {
       expect(mockSocialLogin).not.toHaveBeenCalled()
       expectRejected('/l')
       expect(tokenCalls()).toHaveLength(0)
+    })
+
+    describe('when the page is mounted more than once in a page load', () => {
+      const EXCHANGED = { data: { code: 'SUCCESS', result: { token: 'exchanged-token' } } }
+      const { LoginDeviceError, BindDeviceError } = jest.requireMock('lodestar-app-element/src/helpers/error')
+
+      // the exchange stays unanswered until the test answers it
+      const holdExchange = () => {
+        let answer: (response: unknown) => void = () => {}
+        const response = new Promise(resolve => {
+          answer = resolve
+        })
+        mockedAxios.post.mockImplementation(((url: string) =>
+          url.endsWith('/auth/oauth-callback-check') ? Promise.resolve({ status: 204 }) : response) as any)
+        return { answer: () => answer(EXCHANGED) }
+      }
+
+      beforeEach(() => {
+        setLineCallback({ nonce: NONCE })
+        cookieValue = NONCE
+      })
+
+      it('sends the code once however often the page is mounted before the exchange answers', async () => {
+        const exchange = holdExchange()
+
+        renderPage()
+        await flush()
+        remountPage()
+        await flush()
+        remountPage()
+        await flush()
+
+        // three mounts, one exchange
+        expect(telemetryCalls()).toHaveLength(3)
+        expect(tokenCalls()).toHaveLength(1)
+        expect(mockSocialLogin).not.toHaveBeenCalled()
+        expect(window.location.href).toBe('https://example.test/oauth2')
+
+        exchange.answer()
+        await flush()
+
+        expect(tokenCalls()).toHaveLength(1)
+        expect(mockSocialLogin).toHaveBeenCalledTimes(1)
+        expect(mockSocialLogin).toHaveBeenCalledWith({
+          provider: 'line',
+          providerToken: 'exchanged-token',
+          accountLinkToken: '',
+        })
+        expect(window.location.href).toBe('/l')
+        expectNotRejected()
+      })
+
+      it('finishes the login when the page that sent the code is no longer mounted', async () => {
+        const exchange = holdExchange()
+
+        renderPage()
+        await flush()
+        act(() => {
+          ReactDOM.unmountComponentAtNode(root)
+        })
+        exchange.answer()
+        await flush()
+
+        expect(tokenCalls()).toHaveLength(1)
+        expect(mockSocialLogin).toHaveBeenCalledTimes(1)
+        expect(window.location.href).toBe('/l')
+      })
+
+      it('does not send the code again after the exchange failed: one message, then the redirect', async () => {
+        mockedAxios.post.mockImplementation(((url: string) =>
+          url.endsWith('/auth/oauth-callback-check')
+            ? Promise.resolve({ status: 204 })
+            : Promise.reject(new Error('Request failed with status code 400'))) as any)
+
+        renderPage()
+        await flush()
+
+        expect(tokenCalls()).toHaveLength(1)
+        expect(mockedMessageError).toHaveBeenCalledTimes(1)
+        expect(mockedMessageError).toHaveBeenCalledWith('Request failed with status code 400')
+        expect(window.location.href).toBe('/l')
+
+        remountPage()
+        await flush()
+
+        expect(tokenCalls()).toHaveLength(1)
+        expect(mockedMessageError).toHaveBeenCalledTimes(1)
+        expect(mockSocialLogin).not.toHaveBeenCalled()
+        expect(window.location.href).toBe('/l')
+      })
+
+      it('offers the force login on the page that is on screen, with the token of the one exchange', async () => {
+        const exchange = holdExchange()
+        mockSocialLogin.mockRejectedValueOnce(new LoginDeviceError('device limit'))
+
+        renderPage()
+        await flush()
+        remountPage()
+        await flush()
+        expect(mockDeviceModals.login?.visible).toBe(false)
+
+        exchange.answer()
+        await flush()
+
+        expect(tokenCalls()).toHaveLength(1)
+        expect(mockSocialLogin).toHaveBeenCalledTimes(1)
+        expect(mockDeviceModals.login?.visible).toBe(true)
+        expect(mockDeviceModals.bind?.visible).toBe(false)
+        expect(window.location.href).toBe('https://example.test/oauth2')
+        expect(mockedMessageError).not.toHaveBeenCalled()
+
+        act(() => {
+          mockDeviceModals.login?.onOk?.()
+        })
+        await flush()
+
+        expect(tokenCalls()).toHaveLength(1)
+        expect(mockSocialLogin).toHaveBeenCalledTimes(2)
+        expect(mockSocialLogin).toHaveBeenLastCalledWith({
+          provider: 'line',
+          providerToken: 'exchanged-token',
+          isForceLogin: true,
+        })
+        expect(window.location.href).toBe('/l')
+      })
+
+      it.each([
+        ['login', () => new LoginDeviceError('device limit')],
+        ['bind', () => new BindDeviceError('device limit')],
+      ] as const)(
+        'shows the %s device modal again on a page mounted after the login was refused',
+        async (modal, error) => {
+          mockSocialLogin.mockRejectedValueOnce(error())
+
+          renderPage()
+          await flush()
+          expect(mockDeviceModals[modal]?.visible).toBe(true)
+
+          remountPage()
+          await flush()
+
+          expect(tokenCalls()).toHaveLength(1)
+          expect(mockSocialLogin).toHaveBeenCalledTimes(1)
+          expect(mockDeviceModals[modal]?.visible).toBe(true)
+          expect(mockDeviceModals[modal === 'login' ? 'bind' : 'login']?.visible).toBe(false)
+          expect(window.location.href).toBe('https://example.test/oauth2')
+          expect(mockedMessageError).not.toHaveBeenCalled()
+        },
+      )
+
+      it('exchanges another code that arrives in the same page load', async () => {
+        renderPage()
+        await flush()
+        expect(tokenCalls()).toHaveLength(1)
+
+        mockRoute.query = { ...mockRoute.query, code: 'line-code-2' }
+        remountPage()
+        await flush()
+
+        expect(tokenCalls()).toHaveLength(2)
+        expect(tokenCalls()[1][1]).toMatchObject({ provider: 'line', code: 'line-code-2' })
+        expect(mockSocialLogin).toHaveBeenCalledTimes(2)
+      })
     })
   })
 
