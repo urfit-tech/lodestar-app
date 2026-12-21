@@ -1,7 +1,8 @@
 import { gql, useMutation, useQuery } from '@apollo/client'
 import axios from 'axios'
+import { useAuth } from 'lodestar-app-element/src/contexts/AuthContext'
 import { flatten, prop, sum, uniqBy } from 'ramda'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { DeepPick } from 'ts-deep-pick/lib'
 import hasura from '../hasura'
 import {
@@ -229,28 +230,38 @@ export const useEnrolledActivityTicket = (memberId: string) => {
 }
 
 export const useEnrolledActivity = (activityId: string, memberId: string) => {
+  const { authToken } = useAuth()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>()
   const [data, setData] = useState<ActivityFromLodestarAPI>()
+  const latestRequestRef = useRef(0)
 
   const fetch = useCallback(async () => {
     if (activityId) {
-      const route = `/activity/${activityId}`
+      const requestId = ++latestRequestRef.current
+      const isLatest = () => requestId === latestRequestRef.current
+      const url = `${process.env.REACT_APP_LODESTAR_SERVER_ENDPOINT}/activity/${activityId}`
+      const params = { memberId }
       setLoading(true)
+      setError(undefined)
       try {
-        const { data } = await axios.get(`${process.env.REACT_APP_LODESTAR_SERVER_ENDPOINT}${route}`, {
-          params: { memberId },
-        })
+        // With the login token the server shows an unpublished activity to its admins and ticket holders,
+        // and gives ticket holders their online session links. A rejected token falls back to the public view.
+        const { data } = authToken
+          ? await axios
+              .get(url, { params, headers: { authorization: `Bearer ${authToken}` } })
+              .catch(err => (err?.response?.status === 401 ? axios.get(url, { params }) : Promise.reject(err)))
+          : await axios.get(url, { params })
 
-        setData(data)
+        isLatest() && setData(data)
       } catch (err) {
         console.log(err)
-        setError(err)
+        isLatest() && setError(err)
       } finally {
-        setLoading(false)
+        isLatest() && setLoading(false)
       }
     }
-  }, [activityId, memberId])
+  }, [activityId, memberId, authToken])
 
   useEffect(() => {
     fetch()
@@ -334,7 +345,9 @@ export const useActivity = ({ activityId, memberId }: { activityId: string; memb
           }
           activity_sessions(order_by: { started_at: asc }) {
             id
-            online_link
+            online_link_access {
+              online_link
+            }
             location
             started_at
             ended_at
@@ -437,7 +450,7 @@ export const useActivity = ({ activityId, memberId }: { activityId: string; memb
         sessions: data.activity_by_pk.activity_sessions.map(v => ({
           id: v.id,
           location: v.location || null,
-          onlineLink: v.online_link || null,
+          onlineLink: v.online_link_access?.online_link || null,
           startedAt: new Date(v.started_at),
           endedAt: new Date(v.ended_at),
         })),
@@ -471,7 +484,9 @@ export const useActivitySession = (sessionId: string, memberId: string) => {
           started_at
           ended_at
           location
-          online_link
+          online_link_access {
+            online_link
+          }
           description
           threshold
           activity {
@@ -534,7 +549,7 @@ export const useActivitySession = (sessionId: string, memberId: string) => {
           startedAt: new Date(data.activity_session_by_pk.started_at),
           endedAt: new Date(data.activity_session_by_pk.ended_at),
           location: data.activity_session_by_pk.location || null,
-          onlineLink: data.activity_session_by_pk.online_link || null,
+          onlineLink: data.activity_session_by_pk.online_link_access?.online_link || null,
           description: data.activity_session_by_pk.description || null,
           threshold: data.activity_session_by_pk.threshold,
           activity: {
@@ -591,7 +606,9 @@ export const useActivityTicket = (ticketId: string) => {
               title
               description
               location
-              online_link
+              online_link_access {
+                online_link
+              }
               started_at
               ended_at
               threshold
@@ -667,7 +684,7 @@ export const useActivityTicket = (ticketId: string) => {
             startedAt: new Date(activitySessionTicket.activity_session.started_at),
             endedAt: new Date(activitySessionTicket.activity_session.ended_at),
             location: activitySessionTicket.activity_session.location || null,
-            onlineLink: activitySessionTicket.activity_session.online_link || null,
+            onlineLink: activitySessionTicket.activity_session.online_link_access?.online_link || null,
           })),
           activity: {
             id: data.activity_ticket_by_pk.activity.id,
@@ -709,7 +726,9 @@ export const GetActivityTicketsByIds = gql`
           title
           description
           location
-          online_link
+          online_link_access {
+            online_link
+          }
           started_at
           ended_at
           threshold
@@ -760,7 +779,7 @@ export const useActivityTicketsByIds = (ids: string[]) => {
         title: session.activity_session.title,
         description: session.activity_session.description || '',
         location: session.activity_session.location || '',
-        onlineLink: session.activity_session.online_link || '',
+        onlineLink: session.activity_session.online_link_access?.online_link || '',
         startedAt: new Date(session.activity_session.started_at),
         endedAt: new Date(session.activity_session.ended_at),
         threshold: session.activity_session.threshold,
