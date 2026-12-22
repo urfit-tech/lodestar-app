@@ -15957,9 +15957,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodestar-app-element@urfit-tech/lodestar-app-element#v1.95.16-sec.1":
+"lodestar-app-element@urfit-tech/lodestar-app-element#v1.95.16-sec.2":
   version: 0.1.0
-  resolution: "lodestar-app-element@https://github.com/urfit-tech/lodestar-app-element.git#commit=7c49d65b6b531fc2f5c0c6dbd5f4d8c154326510"
+  resolution: "lodestar-app-element@https://github.com/urfit-tech/lodestar-app-element.git#commit=a613a065feaae52b29e889d891d734665efc4157"
   dependencies:
     "@apollo/client": "npm:^3.7.11"
     "@babel/cli": "npm:^7.13.16"
@@ -16039,7 +16039,7 @@ __metadata:
     use-tw-zipcode: "npm:^2.0.4"
     uuid: "npm:8.3.2"
     xss: "npm:^1.0.10"
-  checksum: 10c0/6b4a94989e183ce31a5e5bc50287d14c143ec23e71c93d28c861a74fa82c377c9cc08337eb100c22ce047c76874f9abd2e180b27e78a91f3eb4ec05721b87603
+  checksum: 10c0/623074af7862745b27a9e5e7680d96cd62fdb75e9590e435f5909ecf131876092ef8762f291451b386b9c4edd2ed9933ef8a2ebbfd2e1fc23a0c3cdb3899c44e
   languageName: node
   linkType: hard
 
@@ -16130,7 +16130,7 @@ __metadata:
     libphonenumber-js: "npm:1.9.34"
     lint-staged: "npm:10.5.4"
     lodash: "npm:^4.17.15"
-    lodestar-app-element: "urfit-tech/lodestar-app-element#v1.95.16-sec.1"
+    lodestar-app-element: "urfit-tech/lodestar-app-element#v1.95.16-sec.2"
     marked: "npm:4.3.0"
     moment: "npm:^2.30.1"
     moment-timezone: "npm:^0.5.31"
@@ -25068,14 +25068,14 @@ __metadata:
   linkType: hard
 
 "xss@npm:^1.0.10":
-  version: 1.0.11
-  resolution: "xss@npm:1.0.11"
+  version: 1.0.17
+  resolution: "xss@npm:1.0.17"
   dependencies:
     commander: "npm:^2.20.3"
     cssfilter: "npm:0.0.10"
   bin:
     xss: bin/xss
-  checksum: 10c0/2041362b53163ffe9f4b3b29eea2414a5415337cfbc5521a6e233a9ab6c5d59d8eda44cd0323593ffe2ec4f8f09a8c84fbbae055f5f03981528a52d29c7051be
+  checksum: 10c0/01b7356ce7a06302c070947db16ab640ed74a8638c1745fb03acb262e2e9ca05f580ba0ddfd061423251badacdf45709ab130ce0604b60924ce2f65b22eaf51c
   languageName: node
   linkType: hard
 
