@@ -2,6 +2,7 @@ import { Button, Menu, MenuButton, MenuItem, MenuList } from '@chakra-ui/react'
 import { useApp } from 'lodestar-app-element/src/contexts/AppContext'
 import { useAppTheme } from 'lodestar-app-element/src/contexts/AppThemeContext'
 import { useAuth } from 'lodestar-app-element/src/contexts/AuthContext'
+import { AppNavProps } from 'lodestar-app-element/src/types/app'
 import React, { useContext, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { Link, useHistory } from 'react-router-dom'
@@ -22,6 +23,7 @@ import Footer from '../../common/Footer'
 import MemberProfileButton from '../../common/MemberProfileButton'
 import Responsive from '../../common/Responsive'
 import NotificationDropdown from '../../notification/NotificationDropdown'
+import { SimtradeEntryProvider, useSimtradeEntry } from '../../simtrade/SimtradeEntry'
 import {
   CenteredBox,
   EmptyBlock,
@@ -65,6 +67,50 @@ const StyledButton = styled(Button)<{ isVip?: boolean }>`
     color: ${props => (props.isVip ? '#ffffff' : props.theme['@nav-color'] || '#585858')};
   }
 `
+
+const ExternalNavButton: React.FC<{ nav: AppNavProps; isVip?: boolean; usePrimaryColor?: boolean }> = ({
+  nav,
+  isVip,
+  usePrimaryColor,
+}) => {
+  const theme = useAppTheme()
+  const { settings } = useApp()
+  const simtradeEntry = useSimtradeEntry()
+  const isSimtradeEntry = simtradeEntry.isEntry(nav.href)
+
+  return (
+    <Menu>
+      <MenuButton
+        as={settings['style.header.menu_button.animation.enable'] === '1' ? StyledNavAnimationButton : StyledNavButton}
+        usePrimaryColor={usePrimaryColor}
+        isVip={isVip}
+        onClick={() => {
+          if (isSimtradeEntry) {
+            simtradeEntry.enter()
+          } else {
+            nav.href && window.open(nav.href, '_blank', 'noopener=yes,noreferrer=yes')
+          }
+        }}
+      >
+        {isSimtradeEntry ? nav.label : <Link to={nav.href ? nav.href : '#!'}>{nav.label}</Link>}
+        {nav.tag && (
+          <StyledNavTag borderRadius="full" color="#fff" bg={theme?.colors?.primary?.[500]}>
+            {nav.tag}
+          </StyledNavTag>
+        )}
+      </MenuButton>
+    </Menu>
+  )
+}
+
+const LayoutProviders: React.FC<{ authModal: React.ContextType<typeof AuthModalContext> }> = ({
+  authModal,
+  children,
+}) => (
+  <AuthModalContext.Provider value={authModal}>
+    <SimtradeEntryProvider>{children}</SimtradeEntryProvider>
+  </AuthModalContext.Provider>
+)
 
 const DefaultLayout: React.FC<{
   white?: boolean
@@ -111,7 +157,7 @@ const DefaultLayout: React.FC<{
   const isPrimaryColorEnabled = Boolean(Number(settings['theme.@primary_color.enabled']))
 
   return (
-    <AuthModalContext.Provider value={{ visible, setVisible, isBusinessMember, setIsBusinessMember }}>
+    <LayoutProviders authModal={{ visible, setVisible, isBusinessMember, setIsBusinessMember }}>
       {visible && (
         <AuthModal
           noGeneralLogin={noGeneralLogin}
@@ -146,27 +192,7 @@ const DefaultLayout: React.FC<{
                   .filter(nav => nav.block === 'header')
                   .map(nav =>
                     nav.external ? (
-                      <Menu key={nav.id}>
-                        <MenuButton
-                          as={
-                            settings['style.header.menu_button.animation.enable'] === '1'
-                              ? StyledNavAnimationButton
-                              : StyledNavButton
-                          }
-                          usePrimaryColor={isPrimaryColorEnabled}
-                          isVip={isVip}
-                          onClick={() => {
-                            nav.href && window.open(nav.href, '_blank', 'noopener=yes,noreferrer=yes')
-                          }}
-                        >
-                          <Link to={nav.href ? nav.href : '#!'}>{nav.label}</Link>
-                          {nav.tag && (
-                            <StyledNavTag borderRadius="full" color="#fff" bg={theme?.colors?.primary?.[500]}>
-                              {nav.tag}
-                            </StyledNavTag>
-                          )}
-                        </MenuButton>
-                      </Menu>
+                      <ExternalNavButton key={nav.id} nav={nav} isVip={isVip} usePrimaryColor={isPrimaryColorEnabled} />
                     ) : (
                       <Menu key={nav.id}>
                         <MenuButton
@@ -379,7 +405,7 @@ const DefaultLayout: React.FC<{
           {(podcastPlayerVisible || mediaPlayerVisible) && <EmptyBlock height="76px" />}
         </StyledLayoutContent>
       </StyledLayoutWrapper>
-    </AuthModalContext.Provider>
+    </LayoutProviders>
   )
 }
 

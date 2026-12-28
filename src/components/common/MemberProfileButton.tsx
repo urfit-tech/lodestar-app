@@ -16,6 +16,7 @@ import { commonMessages } from '../../helpers/translation'
 import { useNav } from '../../hooks/data'
 import { PlusIcon } from '../../images/index'
 import { AuthModalContext } from '../auth/AuthModal'
+import { useSimtradeEntry } from '../simtrade/SimtradeEntry'
 import { MemberAdminMenu } from './AdminMenu'
 import GlobalSearchInput from './GlobalSearchInput'
 import LocaleCollapse from './LocaleCollapse'
@@ -73,6 +74,7 @@ const StyledButton = styled((props: ButtonProps) => <Button {...props} />)`
 
 export const CollapseNavLinks: React.FC<{ nav: AppNavProps }> = ({ nav }) => {
   const { isOpen, onToggle } = useDisclosure()
+  const simtradeEntry = useSimtradeEntry()
 
   const ListItem = (
     <List.Item key={nav.id} style={{ cursor: 'pointer' }}>
@@ -80,6 +82,10 @@ export const CollapseNavLinks: React.FC<{ nav: AppNavProps }> = ({ nav }) => {
       {nav.label}
     </List.Item>
   )
+
+  if (simtradeEntry.isEntry(nav.href)) {
+    return <div onClick={simtradeEntry.enter}>{ListItem}</div>
+  }
 
   return (
     <>
