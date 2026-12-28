@@ -7,7 +7,7 @@ const simtradeMessages = {
     confirm: { id: 'simtrade.SimtradeEntry.confirm', defaultMessage: '知道了' },
     emailUnverified: {
       id: 'simtrade.SimtradeEntry.emailUnverified',
-      defaultMessage: '你的 Email 尚未完成驗證，請先完成驗證再試一次。',
+      defaultMessage: '請先登出，再用與帳號 Email 相同的 Google 或 Facebook 帳號重新登入。',
     },
     failedDescription: { id: 'simtrade.SimtradeEntry.failedDescription', defaultMessage: '請稍後再試一次。' },
     failedTitle: { id: 'simtrade.SimtradeEntry.failedTitle', defaultMessage: '暫時無法確認使用資格' },

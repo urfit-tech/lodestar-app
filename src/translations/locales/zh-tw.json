@@ -1669,7 +1669,7 @@
   "simtrade.SimtradeEntry.cancel": "取消",
   "simtrade.SimtradeEntry.checking": "正在確認使用資格…",
   "simtrade.SimtradeEntry.confirm": "知道了",
-  "simtrade.SimtradeEntry.emailUnverified": "你的 Email 尚未完成驗證，請先完成驗證再試一次。",
+  "simtrade.SimtradeEntry.emailUnverified": "請先登出，再用與帳號 Email 相同的 Google 或 Facebook 帳號重新登入。",
   "simtrade.SimtradeEntry.failedDescription": "請稍後再試一次。",
   "simtrade.SimtradeEntry.failedTitle": "暫時無法確認使用資格",
   "simtrade.SimtradeEntry.login": "登入 nSchool",
