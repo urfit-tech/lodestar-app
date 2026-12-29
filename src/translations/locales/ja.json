@@ -1668,7 +1668,7 @@
   "simtrade.SimtradeEntry.cancel": "Cancel",
   "simtrade.SimtradeEntry.checking": "Checking your access…",
   "simtrade.SimtradeEntry.confirm": "Got it",
-  "simtrade.SimtradeEntry.emailUnverified": "Log out, then log in again with the Google or Facebook account that uses the same email as your profile.",
+  "simtrade.SimtradeEntry.emailUnverified": "Your email is not verified yet. Go to \"個人設定\" and select \"確認メールを送信\", or log out and log in again with the Google account that uses the same email as your profile.",
   "simtrade.SimtradeEntry.failedDescription": "Please try again later.",
   "simtrade.SimtradeEntry.failedTitle": "Unable to check your access right now",
   "simtrade.SimtradeEntry.login": "Log in to nSchool",
